@@ -1,0 +1,122 @@
+.dashboard-layout {
+    display: flex;
+    height: 100vh;
+    background: #F9FAFC; /* Light mode default */
+  }
+  
+  .sidebar {
+    width: 250px;
+    background: #1A252F; /* Dark sidebar */
+    color: #fff;
+    padding: 20px 0;
+    transition: all 0.3s ease;
+  }
+  
+  .logo {
+    font-size: 24px;
+    font-weight: bold;
+    padding: 10px 20px;
+    text-align: center;
+    background: #00C4B4;
+    margin-bottom: 20px;
+  }
+  
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    color: #fff;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s ease;
+  }
+  
+  .sidebar-item:hover, .sidebar-item:focus {
+    background: #2D3E50;
+  }
+  
+  .sidebar-item svg {
+    margin-right: 10px;
+  }
+  
+  .main-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .welcome h1 {
+    font-size: 24px;
+    margin: 0;
+    color: #1A252F;
+  }
+  
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #00C4B4;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-left: 10px;
+    background-size: cover;
+  }
+  
+  .search-bar input {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    width: 200px;
+  }
+  
+  .content {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+  }
+  
+  /* Dark Mode */
+  body.dark-mode .dashboard-layout {
+    background: #1A252F;
+  }
+  
+  body.dark-mode .main-content {
+    background: #2D3E50;
+  }
+  
+  body.dark-mode .content {
+    background: #34495E;
+    color: #fff;
+  }
+  
+  body.dark-mode .welcome h1 {
+    color: #fff;
+  }
+  
+  body.dark-mode .search-bar input {
+    background: #34495E;
+    color: #fff;
+    border-color: #465C71;
+  }
+  
+  body.dark-mode .avatar {
+    background: #00C4B4;
+  }

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logout</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="noopener noreferrer">
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <main class="main-content">
+      <section class="dashboard-content">
+        <div class="section floating">
+          <h2>🔒 Logging Out</h2>
+          <p>You have been successfully logged out. Redirecting to login page...</p>
+          <p>If you are not redirected, <a href="/login" aria-label="Go to Login Page">click here</a>.</p>
+          <div id="loadingSpinner" class="spinner">
+            <i class="fas fa-spinner fa-spin"></i> Logging out...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/scripts/session.js" onerror="console.error('❌ [Page] Failed to load session.js. Session timeout functionality may be unavailable.');"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      localStorage.removeItem("token");
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+.emergency-dashboard-container {
+    padding: 20px;
+  }
+  
+  .emergency-dashboard-container h2 {
+    color: #1A252F;
+    margin-bottom: 20px;
+  }
+  
+  /* Dark Mode */
+  body.dark-mode .emergency-dashboard-container h2 {
+    color: #fff;
+  }

@@ -1,0 +1,264 @@
+<!-- public/html/settings.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/default-profile.png" alt="Logo" class="sidebar-logo" onerror="this.src='/images/fallback-profile.png'">
+        <span><i class="fas fa-vault"></i> SecureVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/html/home.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+        <a href="/html/passwords.html" class="nav-item"><i class="fas fa-lock"></i> Passwords</a>
+        <a href="/html/profile.html" class="nav-item"><i class="fas fa-user"></i> Profile</a>
+        <a href="/html/settings.html" class="nav-item active"><i class="fas fa-cog"></i> Settings</a>
+        <a href="/html/backup-restore.html" class="nav-item"><i class="fas fa-download"></i> Backup & Restore</a>
+        <a href="/html/security-center.html" class="nav-item"><i class="fas fa-shield-alt"></i> Security Center</a>
+        <a href="/html/emergency-access.html" class="nav-item"><i class="fas fa-exclamation-triangle"></i> Emergency-Access</a>
+        <a href="/html/logout.html" class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <input type="text" placeholder="Search my vault" class="search-bar">
+        </div>
+        <div class="header-right">
+          <div class="user-profile">
+            <img src="/images/default-profile.png" alt="User" class="user-avatar" id="headerAvatar" onerror="this.src='/images/fallback-profile.png'">
+            <span id="headerEmail">Loading...</span>
+            <i class="fas fa-caret-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <div class="section floating">
+          <h2>⚙️ Settings</h2>
+          <form id="settingsForm" class="add-password-form">
+            <div class="input-group">
+              <label for="theme">Theme</label>
+              <select id="theme" aria-label="Select Theme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+              <i class="fas fa-paint-brush input-icon"></i>
+            </div>
+            <div class="input-group">
+              <label for="sessionTimeout">Session Timeout (minutes)</label>
+              <input type="number" id="sessionTimeout" min="1" max="60" aria-label="Session Timeout in Minutes">
+              <i class="fas fa-clock input-icon"></i>
+            </div>
+            <div class="input-group">
+              <label for="currentPassword">Current Master Password</label>
+              <input type="password" id="currentPassword" placeholder="Current Master Password" aria-label="Current Master Password">
+              <i class="fas fa-lock input-icon"></i>
+            </div>
+            <div class="input-group">
+              <label for="newPassword">New Master Password</label>
+              <input type="password" id="newPassword" placeholder="New Master Password" aria-label="New Master Password">
+              <i class="fas fa-lock input-icon"></i>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn save-btn" aria-label="Save Settings">
+                <i class="fas fa-save"></i> Save Settings
+              </button>
+              <a href="/html/delete-account.html" class="btn confirm-logout-btn" aria-label="Delete Account">
+                <i class="fas fa-trash-alt"></i> Delete Account
+              </a>
+            </div>
+          </form>
+          <p id="formFeedback" class="form-feedback"></p>
+          <div id="loadingSpinner" class="spinner" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i> Processing...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="dark-mode-toggle floating" onclick="toggleDarkMode()">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script src="/scripts/session.js" onerror="console.error('❌ [Settings] Failed to load session.js. Session timeout functionality may be unavailable.');"></script>
+  <script>
+    // Utility Functions
+    function showSpinner() {
+      document.getElementById("loadingSpinner").style.display = "block";
+    }
+
+    function hideSpinner() {
+      document.getElementById("loadingSpinner").style.display = "none";
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      body.classList.toggle("dark-mode");
+      body.classList.toggle("light-mode");
+      const toggleIcon = document.querySelector(".dark-mode-toggle i");
+      if (body.classList.contains("dark-mode")) {
+        toggleIcon.classList.remove("fa-sun");
+        toggleIcon.classList.add("fa-moon");
+      } else {
+        toggleIcon.classList.remove("fa-moon");
+        toggleIcon.classList.add("fa-sun");
+      }
+      localStorage.setItem("darkMode", body.classList.contains("dark-mode").toString());
+    }
+
+    // Initialize Dark Mode
+    if (localStorage.getItem("darkMode") === "false") {
+      toggleDarkMode();
+    }
+
+    // Fetch User Data
+    async function fetchUserData() {
+      showSpinner();
+      try {
+        const response = await fetch("http://localhost:3000/api/users/profile", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log("📥 [Settings] Fetched user data:", data);
+        if (data.success) {
+          document.getElementById("headerEmail").textContent = data.user.email;
+          document.getElementById("headerAvatar").src = data.user.profilePicture || "/images/default-profile.png";
+          document.getElementById("theme").value = data.user.theme || "dark";
+          document.getElementById("sessionTimeout").value = data.user.sessionTimeout || 30;
+          // Update the session timeout duration for the client-side logic
+          const sessionTimeoutMs = (data.user.sessionTimeout || 30) * 60 * 1000;
+          updateSessionTimeout(sessionTimeoutMs);
+        } else {
+          console.error("Failed to fetch user data:", data.message);
+          // Fallback data
+          document.getElementById("headerEmail").textContent = "user@example.com";
+          document.getElementById("headerAvatar").src = "/images/default-profile.png";
+          document.getElementById("theme").value = "dark";
+          document.getElementById("sessionTimeout").value = 30;
+          updateSessionTimeout(30 * 60 * 1000); // Fallback to 30 minutes
+          document.getElementById("formFeedback").textContent = "Failed to fetch user data. Using fallback data.";
+          document.getElementById("formFeedback").className = "form-feedback error";
+          if (data.message && (data.message.includes("token") || data.message.includes("expired"))) {
+            logout();
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error.message);
+        // Fallback data in case of error
+        document.getElementById("headerEmail").textContent = "user@example.com";
+        document.getElementById("headerAvatar").src = "/images/default-profile.png";
+        document.getElementById("theme").value = "dark";
+        document.getElementById("sessionTimeout").value = 30;
+        updateSessionTimeout(30 * 60 * 1000); // Fallback to 30 minutes
+        document.getElementById("formFeedback").textContent = "Error fetching user data. Using fallback data.";
+        document.getElementById("formFeedback").className = "form-feedback error";
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Update Settings
+    document.getElementById("settingsForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const theme = document.getElementById("theme").value;
+      const sessionTimeout = document.getElementById("sessionTimeout").value;
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+
+      // Validate sessionTimeout
+      const sessionTimeoutValue = parseInt(sessionTimeout);
+      if (isNaN(sessionTimeoutValue) || sessionTimeoutValue < 1 || sessionTimeoutValue > 60) {
+        document.getElementById("formFeedback").textContent = "Session timeout must be between 1 and 60 minutes.";
+        document.getElementById("formFeedback").className = "form-feedback error";
+        return;
+      }
+
+      if (newPassword && !currentPassword) {
+        document.getElementById("formFeedback").textContent = "Please enter your current master password.";
+        document.getElementById("formFeedback").className = "form-feedback error";
+        return;
+      }
+
+      if (newPassword && !confirm("Are you sure you want to change your master password? This will re-encrypt all your passwords.")) {
+        return;
+      }
+
+      showSpinner();
+      try {
+        console.log("📤 [Settings] Sending settings update:", { theme, sessionTimeout, currentPassword, newPassword });
+        const response = await fetch("http://localhost:3000/api/users/settings", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({ theme, sessionTimeout, currentPassword, newPassword }),
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log("📥 [Settings] Settings update response:", data);
+        if (data.success) {
+          document.getElementById("formFeedback").textContent = "Settings updated successfully!";
+          document.getElementById("formFeedback").className = "form-feedback success";
+          if (theme !== (localStorage.getItem("darkMode") === "true" ? "dark" : "light")) {
+            toggleDarkMode();
+          }
+          // Update the session timeout duration for the client-side logic
+          const sessionTimeoutMs = sessionTimeoutValue * 60 * 1000;
+          updateSessionTimeout(sessionTimeoutMs);
+          // Refresh user data to ensure UI reflects the updated value
+          await fetchUserData();
+        } else {
+          document.getElementById("formFeedback").textContent = data.message || "Failed to update settings.";
+          document.getElementById("formFeedback").className = "form-feedback error";
+        }
+      } catch (error) {
+        console.error("Error updating settings:", error.message);
+        document.getElementById("formFeedback").textContent = "Error updating settings: " + error.message;
+        document.getElementById("formFeedback").className = "form-feedback error";
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      } finally {
+        hideSpinner();
+      }
+    });
+
+    // Event Listeners
+    document.addEventListener("DOMContentLoaded", async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+      } else {
+        fetchUserData();
+      }
+    });
+  </script>
+</body>
+</html>

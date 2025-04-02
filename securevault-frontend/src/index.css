@@ -1,0 +1,146 @@
+/* src/index.css */
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizelegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark Mode Default */
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #0A1929; /* Matches DashboardLayout dark mode */
+  color: #E3F2FD; /* Bright text for dark mode */
+}
+
+/* Light Mode */
+@media (prefers-color-scheme: light) {
+  body {
+    background-color: #f5f5f5;
+    color: #213547;
+  }
+
+  a {
+    color: #1976d2;
+  }
+
+  button {
+    background-color: #1976d2;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #e0e0e0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #888;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #666;
+  }
+}
+
+a {
+  font-weight: 500;
+  color: #64b5f6;
+  text-decoration: none;
+  transition: color 0.3s ease-in-out;
+}
+
+a:hover {
+  color: #80D8FF;
+  text-shadow: 0 0 5px rgb(128 216 255 / 50%);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  text-shadow: 0 0 5px rgb(255 255 255 / 20%); /* Subtle glow in dark mode */
+}
+
+h1 {
+  font-size: 3em;
+  line-height: 1.2;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1976d2;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+button:hover {
+  background-color: #1565c0;
+  transform: scale(1.05);
+  box-shadow: 0 0 10px rgb(21 101 192 / 50%);
+}
+
+button:focus,
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 10px rgb(25 118 210 / 50%);
+}
+
+/* Placeholders */
+input::placeholder,
+textarea::placeholder {
+  color: rgb(255 255 255 / 70%) !important; /* Bright in dark mode */
+  font-weight: 500;
+}
+
+@media (prefers-color-scheme: light) {
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(0 0 0 / 50%) !important;
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #102840; /* Matches sidebar dark mode */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #64b5f6;
+  border-radius: 4px;
+  transition: background 0.3s ease-in-out;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #80D8FF;
+}
+
+/* Text Sharpness and Contrast */
+p, a {
+  text-rendering: optimizelegibility;
+  font-weight: 500;
+}
+
+.dark-mode {
+  color: #fff !important;
+}
+
+.light-mode {
+  color: #213547 !important;
+}

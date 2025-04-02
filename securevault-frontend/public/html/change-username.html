@@ -1,0 +1,178 @@
+<!-- public/html/change-username.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change Username</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/default-profile.png" alt="Logo" class="sidebar-logo" onerror="this.src='/images/fallback-profile.png'">
+        <span><i class="fas fa-vault"></i> SecureVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/html/home.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+        <a href="/html/passwords.html" class="nav-item"><i class="fas fa-lock"></i> Passwords</a>
+        <a href="/html/profile.html" class="nav-item"><i class="fas fa-user"></i> Profile</a>
+        <a href="/html/settings.html" class="nav-item active"><i class="fas fa-cog"></i> Settings</a>
+        <a href="/html/backup-restore.html" class="nav-item"><i class="fas fa-download"></i> Backup & Restore</a>
+        <a href="/html/security-center.html" class="nav-item"><i class="fas fa-shield-alt"></i> Security Center</a>
+        <a href="/html/emergency-access.html" class="nav-item"><i class="fas fa-exclamation-triangle"></i> Emergency-Access</a>
+        <a href="#" class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <input type="text" placeholder="Search my vault" class="search-bar">
+        </div>
+        <div class="header-right">
+          <div class="user-profile">
+            <img src="/images/default-profile.png" alt="User" class="user-avatar" id="headerAvatar" onerror="this.src='/images/fallback-profile.png'">
+            <span id="headerEmail">Loading...</span>
+            <i class="fas fa-caret-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <div class="section floating">
+          <h2>✏️ Change Username</h2>
+          <form id="changeUsernameForm" class="add-password-form">
+            <div class="input-group">
+              <input type="text" id="currentUsername" readonly>
+              <i class="fas fa-user input-icon"></i>
+            </div>
+            <div class="input-group">
+              <input type="text" id="newUsername" placeholder="New Username" required>
+              <i class="fas fa-user-edit input-icon"></i>
+            </div>
+            <div class="input-group">
+              <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+              <i class="fas fa-lock input-icon"></i>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn save-btn">
+                <i class="fas fa-check"></i> Update Username
+              </button>
+            </div>
+          </form>
+          <p id="formFeedback" class="form-feedback"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="dark-mode-toggle floating" onclick="toggleDarkMode()">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+      } else {
+        fetchUserData();
+      }
+    });
+
+    async function fetchUserData() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/profile", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("headerEmail").textContent = data.user.email;
+          document.getElementById("headerAvatar").src = data.user.profilePicture || "/images/default-profile.png";
+          document.getElementById("currentUsername").value = data.user.username || "N/A";
+        } else {
+          console.error("Failed to fetch user data:", data.message);
+          if (data.message && (data.message.includes("token") || data.message.includes("expired"))) {
+            logout();
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      body.classList.toggle("dark-mode");
+      body.classList.toggle("light-mode");
+      const toggleIcon = document.querySelector(".dark-mode-toggle i");
+      if (body.classList.contains("dark-mode")) {
+        toggleIcon.classList.remove("fa-sun");
+        toggleIcon.classList.add("fa-moon");
+      } else {
+        toggleIcon.classList.remove("fa-moon");
+        toggleIcon.classList.add("fa-sun");
+      }
+      localStorage.setItem("darkMode", body.classList.contains("dark-mode").toString());
+    }
+
+    if (localStorage.getItem("darkMode") === "false") {
+      toggleDarkMode();
+    }
+
+    document.getElementById("changeUsernameForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const newUsername = document.getElementById("newUsername").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      try {
+        const response = await fetch("http://localhost:3000/api/users/change-username", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({ newUsername, password: confirmPassword }),
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("formFeedback").textContent = "Username updated successfully!";
+          document.getElementById("formFeedback").className = "form-feedback success";
+          document.getElementById("currentUsername").value = newUsername;
+          document.getElementById("newUsername").value = "";
+          document.getElementById("confirmPassword").value = "";
+        } else {
+          document.getElementById("formFeedback").textContent = data.message || "Failed to update username.";
+          document.getElementById("formFeedback").className = "form-feedback error";
+        }
+      } catch (error) {
+        console.error("Error updating username:", error.message);
+        document.getElementById("formFeedback").textContent = "Error updating username.";
+        document.getElementById("formFeedback").className = "form-feedback error";
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

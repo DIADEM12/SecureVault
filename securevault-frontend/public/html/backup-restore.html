@@ -1,0 +1,274 @@
+<!-- public/html/backup-restore.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backup & Restore</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/default-profile.png" alt="Logo" class="sidebar-logo" onerror="this.src='/images/fallback-profile.png'">
+        <span><i class="fas fa-vault"></i> SecureVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/html/home.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+        <a href="/html/passwords.html" class="nav-item"><i class="fas fa-lock"></i> Passwords</a>
+        <a href="/html/profile.html" class="nav-item"><i class="fas fa-user"></i> Profile</a>
+        <a href="/html/settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+        <a href="/html/backup-restore.html" class="nav-item active"><i class="fas fa-download"></i> Backup & Restore</a>
+        <a href="/html/security-center.html" class="nav-item"><i class="fas fa-shield-alt"></i> Security Center</a>
+        <a href="/html/emergency-access.html" class="nav-item"><i class="fas fa-exclamation-triangle"></i> Emergency-Access</a>
+        <a href="#" class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <input type="text" placeholder="Search my vault" class="search-bar">
+        </div>
+        <div class="header-right">
+          <div class="user-profile">
+            <img src="/images/default-profile.png" alt="User" class="user-avatar" id="headerAvatar" onerror="this.src='/images/fallback-profile.png'">
+            <span id="headerEmail">Loading...</span>
+            <i class="fas fa-caret-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <div class="section floating">
+          <h2>🌐 Backup & Restore Settings</h2>
+          <table>
+            <tr>
+              <td><i class="fas fa-download"></i> Export Encrypted Vault</td>
+              <td><button class="btn" onclick="exportVault()">Export</button></td>
+            </tr>
+            <tr>
+              <td><i class="fas fa-sync-alt"></i> Restore from Backup</td>
+              <td><input type="file" id="restoreFile" accept=".enc"></td>
+              <td><button class="btn" onclick="restoreVault()">Restore</button></td>
+            </tr>
+          </table>
+          <p id="backupFeedback" class="form-feedback"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="dark-mode-toggle floating" onclick="toggleDarkMode()">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script src="/scripts/session.js" onerror="console.error('❌ [Page] Failed to load session.js. Session timeout functionality may be unavailable.');"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+      } else {
+        fetchUserData();
+      }
+    });
+
+    async function fetchUserData() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/profile", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("headerEmail").textContent = data.user.email;
+          document.getElementById("headerAvatar").src = data.user.profilePicture || "/images/default-profile.png";
+        } else {
+          console.error("Failed to fetch user data:", data.message);
+          if (data.message && (data.message.includes("token") || data.message.includes("expired"))) {
+            logout();
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      body.classList.toggle("dark-mode");
+      body.classList.toggle("light-mode");
+      const toggleIcon = document.querySelector(".dark-mode-toggle i");
+      if (body.classList.contains("dark-mode")) {
+        toggleIcon.classList.remove("fa-sun");
+        toggleIcon.classList.add("fa-moon");
+      } else {
+        toggleIcon.classList.remove("fa-moon");
+        toggleIcon.classList.add("fa-sun");
+      }
+      localStorage.setItem("darkMode", body.classList.contains("dark-mode").toString());
+    }
+
+    if (localStorage.getItem("darkMode") === "false") {
+      toggleDarkMode();
+    }
+
+    async function exportVault() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/backup/export", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          // Download the .enc file directly from the server
+          const downloadUrl = `/backups/${data.backupFile}`;
+          const a = document.createElement("a");
+          a.href = downloadUrl;
+          a.download = data.backupFile; // e.g., securevault_backup_<timestamp>.enc
+          a.click();
+          document.getElementById("backupFeedback").textContent = "Vault exported successfully!";
+          document.getElementById("backupFeedback").className = "form-feedback success";
+        } else {
+          document.getElementById("backupFeedback").textContent = data.error || "Failed to export vault.";
+          document.getElementById("backupFeedback").className = "form-feedback error";
+        }
+      } catch (error) {
+        console.error("Error exporting vault:", error.message);
+        document.getElementById("backupFeedback").textContent = "Error exporting vault.";
+        document.getElementById("backupFeedback").className = "form-feedback error";
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    async function validateFileContent(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const content = event.target.result;
+          console.log(`[Client] File content (first 100 chars): ${content.substring(0, 100)}...`);
+          console.log(`[Client] File content length: ${content.length} characters`);
+          // Basic validation: Check if the content matches the expected format (iv:encryptedData)
+          if (!content || typeof content !== 'string') {
+            console.error(`[Client] Validation failed: File content is empty or not a string.`);
+            reject(new Error("File content is empty or not a string."));
+            return;
+          }
+          const parts = content.split(":");
+          if (parts.length !== 2) {
+            console.error(`[Client] Validation failed: Expected format 'iv:encryptedData', got ${parts.length} parts.`);
+            reject(new Error("Invalid backup file format: Expected format 'iv:encryptedData'."));
+            return;
+          }
+          const ivHex = parts[0];
+          const encryptedTextHex = parts[1];
+          if (ivHex.length !== 32) {
+            console.error(`[Client] Validation failed: Invalid IV length. Expected 32 characters, got ${ivHex.length}.`);
+            reject(new Error(`Invalid initialization vector: Expected 32 characters, got ${ivHex.length}.`));
+            return;
+          }
+          if (!/^[0-9a-fA-F]+$/.test(ivHex) || !/^[0-9a-fA-F]+$/.test(encryptedTextHex)) {
+            console.error(`[Client] Validation failed: IV or encrypted data contains non-hex characters.`);
+            reject(new Error("Invalid backup file format: IV or encrypted data contains non-hex characters."));
+            return;
+          }
+          console.log(`[Client] File validation passed.`);
+          resolve(true);
+        };
+        reader.onerror = () => {
+          console.error(`[Client] Error reading file.`);
+          reject(new Error("Error reading file."));
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    async function restoreVault() {
+      const fileInput = document.getElementById("restoreFile");
+      const file = fileInput.files[0];
+      const feedback = document.getElementById("backupFeedback");
+
+      if (!file) {
+        feedback.textContent = "Please select a backup file.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+
+      // Validate file extension
+      if (!file.name.endsWith(".enc")) {
+        feedback.textContent = "Invalid file type. Please select a .enc file.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+
+      // Validate file content before uploading
+      try {
+        await validateFileContent(file);
+      } catch (error) {
+        console.error(`[Client] Restore failed: ${error.message}`);
+        feedback.textContent = error.message;
+        feedback.className = "form-feedback error";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("backup", file);
+
+      try {
+        const response = await fetch("http://localhost:3000/api/users/backup/restore", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: formData,
+        });
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error || "Unknown error"}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          feedback.textContent = "Vault restored successfully!";
+          feedback.className = "form-feedback success";
+          fileInput.value = "";
+        } else {
+          feedback.textContent = data.error || "Failed to restore vault.";
+          feedback.className = "form-feedback error";
+        }
+      } catch (error) {
+        console.error("Error restoring vault:", error.message);
+        feedback.textContent = error.message.includes("HTTP error! status: 400")
+          ? "Invalid backup file or format."
+          : error.message.includes("HTTP error! status: 500")
+          ? `Error restoring vault: ${error.message.split("message: ")[1] || "Server error."}`
+          : "Error restoring vault: " + error.message;
+        feedback.className = "form-feedback error";
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+  </script>
+</body>
+</html>

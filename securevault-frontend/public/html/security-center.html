@@ -1,0 +1,403 @@
+<!-- public/html/security-center.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Center</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    .security-score {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+    }
+    .security-score.low { color: #ff4d4d; }
+    .security-score.medium { color: #ffcc00; }
+    .security-score.high { color: #00cc00; }
+    .event-log {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .breach-alert {
+      color: #ff4d4d;
+      font-weight: bold;
+    }
+    .password-health {
+      margin-top: 10px;
+    }
+    .password-health ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .password-health li {
+      padding: 5px 0;
+    }
+    .generate-password-btn {
+      margin-left: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .generate-password-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/default-profile.png" alt="Logo" class="sidebar-logo" onerror="this.src='/images/fallback-profile.png'">
+        <span><i class="fas fa-vault"></i> SecureVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/html/home.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+        <a href="/html/passwords.html" class="nav-item"><i class="fas fa-lock"></i> Passwords</a>
+        <a href="/html/profile.html" class="nav-item"><i class="fas fa-user"></i> Profile</a>
+        <a href="/html/settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+        <a href="/html/backup-restore.html" class="nav-item"><i class="fas fa-download"></i> Backup & Restore</a>
+        <a href="/html/security-center.html" class="nav-item active"><i class="fas fa-shield-alt"></i> Security Center</a>
+        <a href="/html/emergency-access.html" class="nav-item"><i class="fas fa-exclamation-triangle"></i> Emergency-Access</a>
+        <a href="#" class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <input type="text" placeholder="Search my vault" class="search-bar">
+        </div>
+        <div class="header-right">
+          <div class="user-profile">
+            <img src="/images/default-profile.png" alt="User" class="user-avatar" id="headerAvatar" onerror="this.src='/images/fallback-profile.png'">
+            <span id="headerEmail">Loading...</span>
+            <i class="fas fa-caret-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <!-- Security Overview -->
+        <div class="section floating">
+          <h2>🔒 Security Overview</h2>
+          <p>Welcome to the SecureVault Security Center. We prioritize your data security with industry-leading encryption, secure authentication, and regular backups. Below is your current security status.</p>
+          <p><strong>Security Score:</strong> <span id="securityScore" class="security-score">Loading...</span></p>
+          <p><strong>Master Password Strength:</strong> <span id="masterPasswordStrength">Loading...</span></p>
+          <p><strong>Recent Security Events:</strong> <span id="recentEventsCount">Loading...</span></p>
+        </div>
+
+        <!-- Recent Security Events -->
+        <div class="section floating">
+          <h2>📜 Recent Security Events</h2>
+          <div id="eventLog" class="event-log">
+            <p>Loading security events...</p>
+          </div>
+        </div>
+
+        <!-- Breach Alerts -->
+        <div class="section floating">
+          <h2>🚨 Breach Alerts</h2>
+          <p>Check if your passwords have been compromised in a known data breach.</p>
+          <button class="btn" onclick="checkForBreaches()">Check for Breach</button>
+          <p id="breachFeedback" class="form-feedback"></p>
+        </div>
+
+        <!-- Password Health & Recommendations -->
+        <div class="section floating">
+          <h2>🔑 Password Health & Recommendations</h2>
+          <div id="passwordHealth" class="password-health">
+            <p>Loading password health...</p>
+          </div>
+        </div>
+
+        <!-- Security Features -->
+        <div class="section floating">
+          <h2>🛡️ Security Features</h2>
+          <ul>
+            <li><strong>Encryption:</strong> All passwords are encrypted using AES-256-CBC with a unique initialization vector (IV) per entry.</li>
+            <li><strong>Authentication:</strong> Secure JWT-based authentication with password hashing using bcrypt.</li>
+            <li><strong>Access Controls:</strong> Role-based access control ensures only authorized users can access sensitive data.</li>
+            <li><strong>Data Backup:</strong> Encrypted backups are available for secure data recovery (see Backup & Restore).</li>
+          </ul>
+        </div>
+
+        <!-- Security Best Practices -->
+        <div class="section floating">
+          <h2>📋 Security Best Practices</h2>
+          <ul>
+            <li>Use a strong, unique master password and avoid reusing it across services.</li>
+            <li>Be cautious of phishing emails, never share your credentials via email or unverified links.</li>
+            <li>Keep your browser and operating system up-to-date to protect against vulnerabilities.</li>
+            <li>Enable 2FA (coming soon) for an additional layer of security.</li>
+          </ul>
+        </div>
+
+        <!-- Security Updates and Alerts -->
+        <div class="section floating">
+          <h2>📢 Security Updates and Alerts</h2>
+          <p>No active security alerts at this time. Check back regularly for updates.</p>
+        </div>
+
+        <!-- Compliance and Certifications -->
+        <div class="section floating">
+          <h2>📜 Compliance and Certifications</h2>
+          <p>SecureVault adheres to GDPR and is working towards SOC 2 compliance to ensure the highest standards of data protection.</p>
+        </div>
+
+        <!-- Report a Security Issue -->
+        <div class="section floating">
+          <h2>🚩 Report a Security Issue</h2>
+          <p>If you discover a potential security vulnerability, please report it to us.</p>
+          <form id="reportForm">
+            <label for="reportDetails">Details:</label>
+            <textarea id="reportDetails" rows="4" required></textarea>
+            <button type="submit" class="btn">Submit Report</button>
+          </form>
+          <p id="reportFeedback" class="form-feedback"></p>
+        </div>
+
+        <!-- Security Resources -->
+        <div class="section floating">
+          <h2>📚 Security Resources</h2>
+          <ul>
+            <li><a href="https://www.securityweek.com/" target="_blank">SecurityWeek Blog</a></li>
+            <li><a href="https://www.darknetdiaries.com/" target="_blank">Darknet Diaries Podcast</a></li>
+            <li><a href="https://www.coursera.org/learn/cybersecurity-for-everyone" target="_blank">Coursera: Cybersecurity for Everyone</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="dark-mode-toggle floating" onclick="toggleDarkMode()">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script src="/scripts/session.js" onerror="console.error('❌ [Page] Failed to load session.js. Session timeout functionality may be unavailable.');"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+      } else {
+        fetchUserData();
+        fetchSecurityOverview();
+        fetchSecurityEvents();
+        fetchPasswordHealth();
+      }
+    });
+
+    async function fetchUserData() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/profile", {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("headerEmail").textContent = data.user.email;
+          document.getElementById("headerAvatar").src = data.user.profilePicture || "/images/default-profile.png";
+        } else {
+          console.error("Failed to fetch user data:", data.message);
+          if (data.message && (data.message.includes("token") || data.message.includes("expired"))) logout();
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) logout();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      body.classList.toggle("dark-mode");
+      body.classList.toggle("light-mode");
+      const toggleIcon = document.querySelector(".dark-mode-toggle i");
+      if (body.classList.contains("dark-mode")) {
+        toggleIcon.classList.remove("fa-sun");
+        toggleIcon.classList.add("fa-moon");
+      } else {
+        toggleIcon.classList.remove("fa-moon");
+        toggleIcon.classList.add("fa-sun");
+      }
+      localStorage.setItem("darkMode", body.classList.contains("dark-mode").toString());
+    }
+
+    if (localStorage.getItem("darkMode") === "false") toggleDarkMode();
+
+    async function fetchSecurityOverview() {
+      try {
+        const response = await fetch("http://localhost:3000/api/security/overview", {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          const { securityScore, masterPasswordStrength, recentEventsCount } = data;
+          const scoreElement = document.getElementById("securityScore");
+          scoreElement.textContent = `${securityScore}/100`;
+          scoreElement.className = `security-score ${securityScore < 50 ? "low" : securityScore < 80 ? "medium" : "high"}`;
+          document.getElementById("masterPasswordStrength").textContent = masterPasswordStrength;
+          document.getElementById("recentEventsCount").textContent = recentEventsCount;
+        } else {
+          document.getElementById("securityScore").textContent = "Error";
+          document.getElementById("masterPasswordStrength").textContent = "Error";
+          document.getElementById("recentEventsCount").textContent = "Error";
+        }
+      } catch (error) {
+        console.error("Error fetching security overview:", error.message);
+        document.getElementById("securityScore").textContent = "Error";
+        document.getElementById("masterPasswordStrength").textContent = "Error";
+        document.getElementById("recentEventsCount").textContent = "Error";
+      }
+    }
+
+    async function fetchSecurityEvents() {
+      try {
+        const response = await fetch("http://localhost:3000/api/security/events", {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          const eventLog = document.getElementById("eventLog");
+          eventLog.innerHTML = data.events.length
+            ? data.events.map(event => `<p>${event.timestamp}: ${event.event_type} - ${event.details}</p>`).join("")
+            : "<p>No recent security events.</p>";
+        } else {
+          document.getElementById("eventLog").innerHTML = "<p>Error loading security events.</p>";
+        }
+      } catch (error) {
+        console.error("Error fetching security events:", error.message);
+        document.getElementById("eventLog").innerHTML = "<p>Error loading security events.</p>";
+      }
+    }
+
+    async function checkForBreaches() {
+      const feedback = document.getElementById("breachFeedback");
+      feedback.textContent = "Checking for breaches...";
+      feedback.className = "form-feedback";
+      try {
+        const response = await fetch("http://localhost:3000/api/security/check-breaches", {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          if (data.breaches.length) {
+            feedback.innerHTML = data.breaches
+              .map(breach => `Account breach: Update password for <strong>${breach.site_name}</strong>.`)
+              .join("<br>");
+            feedback.className = "form-feedback breach-alert";
+          } else {
+            feedback.textContent = "No breach detected.";
+            feedback.className = "form-feedback success";
+          }
+        } else {
+          feedback.textContent = data.error || "Error checking for breaches.";
+          feedback.className = "form-feedback error";
+        }
+      } catch (error) {
+        console.error("Error checking for breaches:", error.message);
+        feedback.textContent = "Error checking for breaches.";
+        feedback.className = "form-feedback error";
+      }
+    }
+
+    async function fetchPasswordHealth() {
+      try {
+        const response = await fetch("http://localhost:3000/api/security/password-health", {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          const passwordHealth = document.getElementById("passwordHealth");
+          if (!data.issues.length) {
+            passwordHealth.innerHTML = "<p>All passwords are secure!</p>";
+          } else {
+            passwordHealth.innerHTML = "<ul>" + data.issues.map(issue => `
+              <li>
+                ${issue.message} (Site: ${issue.site_name})
+                <button class="generate-password-btn" onclick="generateNewPassword('${issue.id}', '${issue.site_name}')">Generate New Password</button>
+              </li>
+            `).join("") + "</ul>";
+          }
+        } else {
+          document.getElementById("passwordHealth").innerHTML = "<p>Error loading password health.</p>";
+        }
+      } catch (error) {
+        console.error("Error fetching password health:", error.message);
+        document.getElementById("passwordHealth").innerHTML = "<p>Error loading password health.</p>";
+      }
+    }
+
+    async function generateNewPassword(passwordId, siteName) {
+      try {
+        const response = await fetch("http://localhost:3000/api/security/generate-password", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ passwordId, siteName }),
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          alert(`New password generated and updated for ${siteName}: ${data.newPassword}`);
+          fetchPasswordHealth(); // Refresh password health
+        } else {
+          alert("Error generating new password: " + (data.error || "Unknown error"));
+        }
+      } catch (error) {
+        console.error("Error generating new password:", error.message);
+        alert("Error generating new password: " + error.message);
+      }
+    }
+
+    document.getElementById("reportForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const details = document.getElementById("reportDetails").value;
+      const feedback = document.getElementById("reportFeedback");
+      feedback.textContent = "Submitting report...";
+      feedback.className = "form-feedback";
+      try {
+        const response = await fetch("http://localhost:3000/api/security/report-issue", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ details }),
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.success) {
+          feedback.textContent = "Report submitted successfully!";
+          feedback.className = "form-feedback success";
+          document.getElementById("reportForm").reset();
+        } else {
+          feedback.textContent = data.error || "Error submitting report.";
+          feedback.className = "form-feedback error";
+        }
+      } catch (error) {
+        console.error("Error submitting report:", error.message);
+        feedback.textContent = "Error submitting report.";
+        feedback.className = "form-feedback error";
+      }
+    });
+  </script>
+</body>
+</html>

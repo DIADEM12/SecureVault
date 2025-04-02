@@ -1,0 +1,88 @@
+.dashboard-container {
+    padding: 20px;
+  }
+  
+  .header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .header-actions h2 {
+    color: #1A252F;
+    margin: 0;
+  }
+  
+  .add-button {
+    background: #00C4B4;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  
+  .add-button:hover {
+    background: #009688;
+  }
+  
+  .password-list {
+    display: grid;
+    gap: 15px;
+  }
+  
+  .password-card {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+    transition: transform 0.2s;
+  }
+  
+  .password-card:hover {
+    transform: translateY(-2px);
+  }
+  
+  .service-icon {
+    margin-right: 10px;
+  }
+  
+  .password-details {
+    flex: 1;
+  }
+  
+  .service-name {
+    font-weight: bold;
+    color: #1A252F;
+  }
+  
+  .username, .password {
+    color: #666;
+  }
+  
+  .strength-indicator {
+    padding: 4px 8px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 12px;
+  }
+  
+  /* Dark Mode */
+  body.dark-mode .dashboard-container {
+    color: #fff;
+  }
+  
+  body.dark-mode .password-card {
+    background: #34495E;
+  }
+  
+  body.dark-mode .service-name {
+    color: #fff;
+  }
+  
+  body.dark-mode .username, body.dark-mode .password {
+    color: #B0BEC5;
+  }

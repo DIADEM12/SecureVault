@@ -1,0 +1,663 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Orbitron, Arial, sans-serif;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: url("/assets/lightmodebackg.jpg") no-repeat center center/cover;
+  background-color: #e0e0e0;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.5s ease, color 0.5s ease; /* Smooth transition to reduce flash */
+}
+
+/* Wave Layers for Background Animation */
+body::before,
+body::after,
+body .wave-layer-1,
+body .wave-layer-2 {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Wave Layer 1 (Slower) */
+body .wave-layer-1 {
+  background: linear-gradient(90deg, rgb(0 255 255 / 10%), rgb(128 0 128 / 10%));
+  animation: waveMove1 10s infinite linear;
+}
+
+/* Wave Layer 2 (Faster) */
+body .wave-layer-2 {
+  background: linear-gradient(90deg, rgb(0 255 255 / 20%), rgb(128 0 128 / 20%));
+  animation: waveMove2 6s infinite linear;
+}
+
+/* Wave Animations */
+@keyframes waveMove1 {
+  0% { transform: translateX(0) skew(20deg); }
+  100% { transform: translateX(-100%) skew(20deg); }
+}
+
+@keyframes waveMove2 {
+  0% { transform: translateX(0) skew(-20deg); }
+  100% { transform: translateX(-100%) skew(-20deg); }
+}
+
+/* Adjust Wave Opacity for Light/Dark Modes */
+body.light-mode .wave-layer-1,
+body.light-mode .wave-layer-2 {
+  opacity: 0.5;
+}
+
+body.dark-mode .wave-layer-1,
+body.dark-mode .wave-layer-2 {
+  opacity: 0.7;
+}
+
+.login-container {
+  position: relative;
+  z-index: 1; /* Ensure it stays above wave layers */
+}
+
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid #0ff;
+  color: #0ff;
+  font-size: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.close-btn:hover {
+  transform: scale(1.1) rotate(90deg);
+  background: rgb(255 255 255 / 20%);
+  box-shadow: 0 0 15px #0ff;
+}
+
+.login-form {
+  background: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(15px);
+  padding: 30px; /* Increased padding */
+  border-radius: 25px;
+  text-align: center;
+  max-width: 450px; /* Reduced max-width for better layout */
+  width: 100%;
+  box-shadow: 0 5px 15px rgb(0 0 0 / 50%);
+  border: 1px solid rgb(0 255 255 / 30%);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.login-form:hover {
+  box-shadow: 0 0 15px rgb(0 255 255 / 50%), 0 0 25px rgb(128 0 128 / 50%); /* Reduced brightness */
+  transform: translateY(-5px);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 0 10px #0ff;
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 20px; /* Increased spacing between inputs */
+}
+
+input {
+  width: 100%;
+  padding: 12px 45px 12px 15px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid rgb(255 255 255 / 50%);
+  font-size: 16px; /* Increased font size for readability */
+  color: #fff;
+  transition: border-bottom-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input::placeholder {
+  color: rgb(255 255 255 / 50%);
+  font-size: 14px;
+}
+
+input:focus {
+  border-bottom-color: #0ff;
+  box-shadow: 0 2px 10px rgb(0 255 255 / 50%);
+  outline: none;
+}
+
+.input-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgb(255 255 255 / 50%);
+  font-size: 20px;
+  transition: color 0.3s ease;
+}
+
+input:focus + .input-icon {
+  color: #0ff;
+}
+
+/* Add Hover Effects to Inputs */
+.input-group input:hover {
+  border-bottom-color: #0ff;
+  box-shadow: 0 0 10px rgb(0 255 255 / 50%);
+}
+
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: #fff;
+  gap: 20px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.remember-me input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.remember-me span {
+  color: #fff;
+}
+
+.options a {
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.options a:hover {
+  color: #0ff;
+  text-shadow: 0 0 10px #0ff;
+}
+
+.btn {
+  width: 100%;
+  padding: 15px;
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.btn:hover {
+  background: #222;
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgb(0 255 255 / 50%), 0 0 25px rgb(128 0 128 / 50%); /* Reduced brightness */
+}
+
+.signup-text {
+  margin-top: 15px; /* Increased spacing */
+  margin-bottom: 50px; /* Added margin to prevent overlap with dark mode button */
+  font-size: 14px;
+  color: #fff;
+}
+
+.signup-text a {
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.signup-text a:hover {
+  color: #0ff;
+  text-shadow: 0 0 10px #0ff;
+}
+
+.resend-text {
+  margin-top: 15px; /* Increased spacing */
+  margin-bottom: 50px; /* Added margin to prevent overlap with dark mode button */
+  font-size: 0.9em;
+  color: #fff;
+  text-align: center;
+  display: flex; /* Use flexbox to prevent overlap */
+  justify-content: center;
+  align-items: center;
+  gap: 5px; /* Space between text and button */
+}
+
+.resend-btn {
+  background: none;
+  border: none;
+  color: #0ff;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.9em;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+  white-space: nowrap; /* Prevent text wrapping */
+}
+
+.resend-btn:hover {
+  color: #fff;
+  text-shadow: 0 0 10px #0ff;
+}
+
+.resend-btn:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.dark-mode-toggle {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid #0ff;
+  font-size: 18px; /* Smaller icon size */
+  cursor: pointer;
+  color: #0ff;
+  width: 40px; /* Reduced width */
+  height: 40px; /* Reduced height */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.5s ease, box-shadow 0.3s ease, background 0.3s ease, border 0.3s ease;
+  z-index: 10;
+}
+
+.dark-mode-toggle:hover {
+  box-shadow: 0 0 15px #0ff; /* Removed rotation, kept glow */
+}
+
+/* Dark Mode Adjustments */
+body.dark-mode {
+  background: #1a1a2e; /* Solid dark background */
+  background-image: none; /* Remove the light mode background image */
+  color: #fff; /* Ensure text remains visible in dark mode */
+}
+
+body.dark-mode .dark-mode-toggle {
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid #0ff;
+  color: #0ff;
+}
+
+body.dark-mode .dark-mode-toggle:hover {
+  box-shadow: 0 0 15px #0ff;
+}
+
+body.dark-mode .login-form {
+  background: rgb(26 26 46 / 70%); /* Slightly darker transparent background for dark mode */
+}
+
+body.dark-mode h2,
+body.dark-mode .options,
+body.dark-mode .signup-text,
+body.dark-mode .remember-me span,
+body.dark-mode .resend-text {
+  color: #fff;
+  text-shadow: 0 0 10px #0ff;
+}
+
+body.dark-mode input {
+  color: #fff;
+  border-bottom-color: rgb(255 255 255 / 50%);
+}
+
+body.dark-mode input::placeholder {
+  color: rgb(255 255 255 / 50%);
+}
+
+body.dark-mode input:focus {
+  border-bottom-color: #0ff;
+  box-shadow: 0 2px 10px rgb(0 255 255 / 50%);
+}
+
+body.dark-mode .input-icon {
+  color: rgb(255 255 255 / 50%);
+}
+
+body.dark-mode input:focus + .input-icon {
+  color: #0ff;
+}
+
+body.dark-mode .options a,
+body.dark-mode .signup-text a,
+body.dark-mode .resend-btn {
+  color: #fff;
+}
+
+body.dark-mode .options a:hover,
+body.dark-mode .signup-text a:hover,
+body.dark-mode .resend-btn:hover {
+  color: #0ff;
+  text-shadow: 0 0 10px #0ff;
+}
+
+body.dark-mode .btn {
+  background: #222;
+}
+
+body.dark-mode .btn:hover {
+  background: #111;
+  box-shadow: 0 0 15px rgb(0 255 255 / 50%), 0 0 25px rgb(128 0 128 / 50%);
+}
+
+body.dark-mode .close-btn {
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid #0ff;
+  color: #0ff;
+}
+
+body.dark-mode .close-btn:hover {
+  background: rgb(255 255 255 / 20%);
+  box-shadow: 0 0 15px #0ff;
+}
+
+/* Light Mode Adjustments */
+body.light-mode .dark-mode-toggle {
+  background: rgb(0 0 0 / 10%);
+  border: 1px solid #666;
+  color: #666;
+}
+
+body.light-mode .dark-mode-toggle:hover {
+  box-shadow: 0 0 10px rgb(0 0 0 / 30%);
+}
+
+body.light-mode {
+  background: url("/assets/lightmodebackg.jpg") no-repeat center center/cover;
+  background-color: #e0e0e0;
+  color: #222; /* Ensure text is dark in light mode */
+}
+
+body.light-mode .login-form {
+  background: rgb(255 255 255 / 60%);
+  border: 1px solid rgb(0 0 0 / 10%);
+}
+
+body.light-mode h2,
+body.light-mode .options,
+body.light-mode .signup-text,
+body.light-mode .remember-me span,
+body.light-mode .resend-text {
+  color: #222;
+  text-shadow: none;
+}
+
+body.light-mode input {
+  color: #333;
+  border-bottom-color: rgb(0 0 0 / 30%);
+}
+
+body.light-mode input::placeholder {
+  color: rgb(0 0 0 / 50%);
+}
+
+body.light-mode input:focus {
+  border-bottom-color: #666;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 20%);
+}
+
+body.light-mode .input-icon {
+  color: rgb(0 0 0 / 50%);
+}
+
+body.light-mode input:focus + .input-icon {
+  color: #666;
+}
+
+body.light-mode .options a,
+body.light-mode .signup-text a,
+body.light-mode .resend-btn {
+  color: #333;
+}
+
+body.light-mode .options a:hover,
+body.light-mode .signup-text a:hover,
+body.light-mode .resend-btn:hover {
+  color: #007bff;
+  text-shadow: 0 0 8px rgb(0 123 255 / 50%);
+  text-decoration: underline;
+}
+
+body.light-mode .btn {
+  background: #444;
+}
+
+body.light-mode .btn:hover {
+  background: #333;
+  box-shadow: 0 0 10px rgb(0 0 0 / 30%);
+}
+
+body.light-mode .close-btn {
+  background: rgb(0 0 0 / 10%);
+  border: 1px solid #666;
+  color: #666;
+}
+
+body.light-mode .close-btn:hover {
+  background: rgb(0 0 0 / 20%);
+  box-shadow: 0 0 10px rgb(0 0 0 / 30%);
+}
+
+/* Idle Animation (Penguins) */
+body:not(.idle-animation) .penguin-container {
+  display: none;
+}
+
+body.idle-animation .penguin-container {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0; /* Ensure it stays below the form */
+}
+
+.penguin-container::before,
+.penguin-container::after,
+.penguin-container .penguin-1,
+.penguin-container .penguin-2,
+.penguin-container .penguin-3 {
+  content: "\f7a8"; /* Font Awesome penguin icon */
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+  position: absolute;
+  font-size: 30px;
+  color: #fff;
+  animation: fallPenguin 5s linear forwards;
+}
+
+.penguin-container::before {
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.penguin-container::after {
+  left: 50%;
+  animation-delay: 1s;
+}
+
+.penguin-container .penguin-1 {
+  left: 70%;
+  animation-delay: 2s;
+}
+
+.penguin-container .penguin-2 {
+  left: 30%;
+  animation-delay: 3s;
+}
+
+.penguin-container .penguin-3 {
+  left: 80%;
+  animation-delay: 4s;
+}
+
+@keyframes fallPenguin {
+  0% {
+    transform: translateY(-100px) rotate(0deg);
+    opacity: 1;
+  }
+
+  90% {
+    transform: translateY(90vh) rotate(360deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(90vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Dynamic Portal Animation */
+.penguin-container .portal {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  background: radial-gradient(circle, #0ff 0%, transparent 70%);
+  transition: height 0.5s ease;
+}
+
+body.idle-animation .penguin-container .penguin-1,
+body.idle-animation .penguin-container .penguin-2,
+body.idle-animation .penguin-container .penguin-3,
+body.idle-animation .penguin-container::before,
+body.idle-animation .penguin-container::after {
+  animation: fallPenguin 5s linear forwards;
+}
+
+body.idle-animation .penguin-container .penguin-1:hover ~ .portal,
+body.idle-animation .penguin-container .penguin-2:hover ~ .portal,
+body.idle-animation .penguin-container .penguin-3:hover ~ .portal,
+body.idle-animation .penguin-container::before:hover ~ .portal,
+body.idle-animation .penguin-container::after:hover ~ .portal {
+  height: 50px;
+}
+
+@keyframes pulsePortal {
+  0% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 0.5; }
+}
+
+/* Responsive Design */
+@media (width <= 600px) {
+  .login-form {
+    max-width: 90%;
+    padding: 20px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  input {
+    font-size: 14px; /* Slightly smaller on mobile */
+    padding: 10px 40px 10px 12px;
+  }
+
+  .input-icon {
+    font-size: 18px;
+    right: 12px;
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  .options,
+  .signup-text,
+  .resend-text {
+    font-size: 12px;
+  }
+
+  .close-btn,
+  .dark-mode-toggle {
+    width: 35px;
+    height: 35px;
+    font-size: 18px; /* Adjusted for smaller button */
+  }
+}
+/* public/css/styles.css */
+.input-group {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.input-group input,
+.input-group textarea {
+  width: 100%;
+  padding: 10px 40px 10px 15px; /* Add padding on the right for the icon */
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  box-sizing: border-box; /* Ensure padding doesn't affect width */
+}
+
+.input-group .input-icon {
+  position: absolute;
+  right: 10px; /* Position icon on the right */
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+  pointer-events: none; /* Prevent icon from consuming click events */
+}
+
+.input-group input:focus + .input-icon,
+.input-group textarea:focus + .input-icon {
+  color: #007bff;
+}
+
+/* Ensure the input is fully clickable */
+.input-group input,
+.input-group textarea {
+  position: relative;
+  z-index: 1;
+}
+.lockout-message {
+  color: #e74c3c;
+  text-align: center;
+  margin-bottom: 10px;
+}

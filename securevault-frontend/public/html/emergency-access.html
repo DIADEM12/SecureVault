@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Access</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="noopener noreferrer">
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/default-profile.png" alt="SecureVault Logo" class="sidebar-logo" onerror="this.src='/images/fallback-profile.png'">
+        <span><i class="fas fa-vault"></i> SecureVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/html/home.html" class="nav-item"><i class="fas fa-home"></i> Home</a>
+        <a href="/html/passwords.html" class="nav-item"><i class="fas fa-lock"></i> Passwords</a>
+        <a href="/html/profile.html" class="nav-item"><i class="fas fa-user"></i> Profile</a>
+        <a href="/html/settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+        <a href="/html/backup-restore.html" class="nav-item"><i class="fas fa-download"></i> Backup & Restore</a>
+        <a href="/html/security-center.html" class="nav-item"><i class="fas fa-shield-alt"></i> Security Center</a>
+        <a href="/html/emergency-access.html" class="nav-item active"><i class="fas fa-exclamation-triangle"></i> Emergency-Access</a>
+        <a href="#" class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <input type="text" placeholder="Search my vault" class="search-bar" aria-label="Search vault">
+        </div>
+        <div class="header-right">
+          <div class="user-profile">
+            <img src="/images/default-profile.png" alt="User avatar" class="user-avatar" id="headerAvatar" onerror="this.src='/images/fallback-profile.png'">
+            <span id="headerEmail">Loading...</span>
+            <i class="fas fa-caret-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <div class="section floating">
+          <h2>🚨 Emergency Access</h2>
+          <div class="emergency-access">
+            <!-- Add Emergency Contact Section -->
+            <div class="add-contact">
+              <h3>Add Emergency Contact</h3>
+              <form id="addContactForm" class="add-password-form">
+                <div class="input-group">
+                  <label for="contactName">Contact Name</label>
+                  <input type="text" id="contactName" placeholder="Contact Name" required aria-label="Contact Name">
+                  <i class="fas fa-user input-icon"></i>
+                </div>
+                <div class="input-group">
+                  <label for="contactEmail">Contact Email</label>
+                  <input type="email" id="contactEmail" placeholder="Contact Email" required aria-label="Contact Email">
+                  <i class="fas fa-envelope input-icon"></i>
+                </div>
+                <div class="input-group">
+                  <label for="accessDelay">Access Delay (days)</label>
+                  <input type="number" id="accessDelay" min="1" max="30" value="7" required aria-label="Access Delay in Days">
+                  <i class="fas fa-clock input-icon"></i>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn save-btn" aria-label="Add Contact">
+                    <i class="fas fa-plus"></i> Add Contact
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- List Emergency Contacts Section -->
+            <div class="contact-list">
+              <h3>Emergency Contacts</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Access Delay</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="contactTable"></tbody>
+              </table>
+            </div>
+
+            <!-- Request Emergency Access Section -->
+            <div class="request-emergency-access">
+              <h3>Request Emergency Access</h3>
+              <form id="requestAccessForm" class="add-password-form">
+                <div class="input-group">
+                  <label for="ownerEmail">Owner's Email</label>
+                  <input type="email" id="ownerEmail" placeholder="Owner's Email" required aria-label="Owner's Email">
+                  <i class="fas fa-envelope input-icon"></i>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn save-btn" aria-label="Request Access">
+                    <i class="fas fa-paper-plane"></i> Send Request
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Respond to Emergency Access Requests Section -->
+            <div class="respond-emergency-access">
+              <h3>Pending Emergency Access Requests</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Requester Email</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="requestTable"></tbody>
+              </table>
+            </div>
+
+            <!-- Login with Emergency Access Section -->
+            <div class="emergency-login">
+              <h3>Login with Emergency Access</h3>
+              <form id="emergencyLoginForm" class="add-password-form">
+                <div class="input-group">
+                  <label for="requesterEmail">Your Email</label>
+                  <input type="email" id="requesterEmail" placeholder="Your Email" required aria-label="Your Email">
+                  <i class="fas fa-envelope input-icon"></i>
+                </div>
+                <div class="input-group">
+                  <label for="emergencyOwnerEmail">Owner's Email</label>
+                  <input type="email" id="emergencyOwnerEmail" placeholder="Owner's Email" required aria-label="Owner's Email">
+                  <i class="fas fa-envelope input-icon"></i>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn save-btn" aria-label="Login with Emergency Access">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <p id="formFeedback" class="form-feedback"></p>
+          <div id="loadingSpinner" class="spinner" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i> Processing...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="dark-mode-toggle floating" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script src="/scripts/session.js" onerror="console.error('❌ [Page] Failed to load session.js. Session timeout functionality may be unavailable.');"></script>
+  <script>
+    // Utility Functions
+    function showSpinner() {
+      document.getElementById("loadingSpinner").style.display = "block";
+    }
+  
+    function hideSpinner() {
+      document.getElementById("loadingSpinner").style.display = "none";
+    }
+  
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+  
+    function toggleDarkMode() {
+      const body = document.body;
+      body.classList.toggle("dark-mode");
+      body.classList.toggle("light-mode");
+      const toggleIcon = document.querySelector(".dark-mode-toggle i");
+      if (body.classList.contains("dark-mode")) {
+        toggleIcon.classList.remove("fa-sun");
+        toggleIcon.classList.add("fa-moon");
+      } else {
+        toggleIcon.classList.remove("fa-moon");
+        toggleIcon.classList.add("fa-sun");
+      }
+      localStorage.setItem("darkMode", body.classList.contains("dark-mode").toString());
+    }
+  
+    // Sanitize HTML to prevent XSS
+    function sanitizeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  
+    // Initialize Dark Mode
+    if (localStorage.getItem("darkMode") === "false") {
+      toggleDarkMode();
+    }
+  
+    // Fetch User Data
+    async function fetchUserData() {
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+  
+        const response = await fetch("http://localhost:3000/api/users/profile", {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+  
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+  
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+  
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("headerEmail").textContent = data.user.email;
+          document.getElementById("headerAvatar").src = data.user.profilePicture || "/images/default-profile.png";
+        } else {
+          throw new Error(data.message || "Failed to fetch user data");
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error.message);
+        document.getElementById("headerEmail").textContent = "user@example.com";
+        document.getElementById("headerAvatar").src = "/images/default-profile.png";
+        document.getElementById("formFeedback").textContent = "Error fetching user data. Using fallback data.";
+        document.getElementById("formFeedback").className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    }
+  
+    // Fetch Emergency Contacts
+    async function fetchContacts() {
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+  
+        const response = await fetch("http://localhost:3000/api/users/emergency-contacts", {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+  
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+  
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+  
+        const data = await response.json();
+        if (data.success) {
+          displayContacts(data.contacts);
+        } else {
+          throw new Error(data.message || "Failed to fetch emergency contacts");
+        }
+      } catch (error) {
+        console.error("Error fetching emergency contacts:", error.message);
+        document.getElementById("formFeedback").textContent = "Error fetching emergency contacts: " + error.message;
+        document.getElementById("formFeedback").className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    }
+  
+    // Display Emergency Contacts
+    function displayContacts(contacts) {
+      const tbody = document.getElementById("contactTable");
+      tbody.innerHTML = "";
+      contacts.forEach(contact => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${sanitizeHTML(contact.contact_email)}</td>
+          <td>${contact.access_delay} days</td>
+          <td><span class="status ${contact.status.toLowerCase()}">${contact.status}</span></td>
+          <td>
+            <button class="action-btn delete-btn" onclick="deleteContact('${contact.id}')" aria-label="Delete Contact"><i class="fas fa-trash-alt"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  
+    // Add Emergency Contact
+    document.getElementById("addContactForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const contactName = document.getElementById("contactName").value.trim();
+      const contactEmail = document.getElementById("contactEmail").value.trim();
+      const accessDelay = document.getElementById("accessDelay").value;
+      const feedback = document.getElementById("formFeedback");
+  
+      // Client-side validation
+      if (!contactName || !contactEmail || !accessDelay) {
+        feedback.textContent = "Please fill in all required fields: name, email, and access delay.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+  
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(contactEmail)) {
+        feedback.textContent = "Please enter a valid email address.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+  
+      const accessDelayNum = parseInt(accessDelay, 10);
+      if (isNaN(accessDelayNum) || accessDelayNum < 1 || accessDelayNum > 30) {
+        feedback.textContent = "Access delay must be a number between 1 and 30 days.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+  
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+  
+        const response = await fetch("http://localhost:3000/api/users/emergency-contacts", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ name: contactName, email: contactEmail, accessDelay: accessDelayNum }),
+        });
+  
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+  
+        const data = await response.json();
+  
+        if (!response.ok) {
+          throw new Error(data.message || `HTTP error! status: ${response.status}`);
+        }
+  
+        if (data.success) {
+          feedback.textContent = "Emergency contact added successfully!";
+          feedback.className = "form-feedback success";
+          document.getElementById("addContactForm").reset();
+          fetchContacts();
+        } else {
+          throw new Error(data.message || "Failed to add emergency contact");
+        }
+      } catch (error) {
+        console.error("Error adding emergency contact:", error.message);
+        feedback.textContent = "Error adding emergency contact: " + error.message;
+        feedback.className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    });
+  
+    // Delete Emergency Contact
+    async function deleteContact(id) {
+      if (!confirm("Are you sure you want to remove this emergency contact?")) return;
+  
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+  
+        const response = await fetch(`http://localhost:3000/api/users/emergency-contacts/${id}`, {
+          method: "DELETE",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+  
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+  
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+  
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("formFeedback").textContent = "Emergency contact removed successfully!";
+          document.getElementById("formFeedback").className = "form-feedback success";
+          fetchContacts();
+        } else {
+          throw new Error(data.message || "Failed to remove emergency contact");
+        }
+      } catch (error) {
+        console.error("Error removing emergency contact:", error.message);
+        document.getElementById("formFeedback").textContent = "Error removing emergency contact: " + error.message;
+        document.getElementById("formFeedback").className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Fetch Pending Emergency Access Requests
+    async function fetchPendingRequests() {
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+
+        const response = await fetch("http://localhost:3000/api/users/emergency-access/requests", {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (data.success) {
+          console.log("Pending requests:", data.requests); // Debug log
+          displayPendingRequests(data.requests);
+        } else {
+          throw new Error(data.message || "Failed to fetch pending requests");
+        }
+      } catch (error) {
+        console.error("Error fetching pending requests:", error.message);
+        document.getElementById("formFeedback").textContent = "Error fetching pending requests: " + error.message;
+        document.getElementById("formFeedback").className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    }
+// ✅ FIXED: Display Pending Emergency Access Requests (Ensure Buttons Show)
+function displayPendingRequests(requests) {
+    const tbody = document.getElementById("requestTable");
+    tbody.innerHTML = "";
+    
+    if (requests.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3">No pending emergency access requests.</td></tr>`;
+        return;
+    }
+
+    requests.forEach(request => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${sanitizeHTML(request.requester_email)}</td>
+          <td>${new Date(request.created_at).toLocaleString()}</td>
+          <td>
+            <button class="action-btn view-btn" onclick="respondToRequest('${request.requester_email}', 'APPROVED')" aria-label="Approve Request">
+              <i class="fas fa-check"></i>
+            </button>
+            <button class="action-btn delete-btn" onclick="respondToRequest('${request.requester_email}', 'DENIED')" aria-label="Deny Request">
+              <i class="fas fa-times"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+
+    // Request Emergency Access
+    document.getElementById("requestAccessForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const ownerEmail = document.getElementById("ownerEmail").value.trim();
+      const feedback = document.getElementById("formFeedback");
+
+      // Client-side validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!ownerEmail || !emailRegex.test(ownerEmail)) {
+        feedback.textContent = "Please enter a valid owner's email address.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+
+        const response = await fetch("http://localhost:3000/api/users/emergency-access/request", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ ownerEmail }),
+        });
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || `HTTP error! status: ${response.status}`);
+        }
+
+        if (data.success) {
+          feedback.textContent = "Emergency access request sent successfully!";
+          feedback.className = "form-feedback success";
+          document.getElementById("requestAccessForm").reset();
+        } else {
+          throw new Error(data.message || "Failed to request emergency access");
+        }
+      } catch (error) {
+        console.error("Error requesting emergency access:", error.message);
+        feedback.textContent = "Error requesting emergency access: " + error.message;
+        feedback.className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    });
+
+    // Respond to Emergency Access Request
+    async function respondToRequest(requesterEmail, decision) {
+      if (!confirm(`Are you sure you want to ${decision.toLowerCase()} this emergency access request?`)) return;
+
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+
+        // Fetch the owner's email from the profile
+        const userResponse = await fetch("http://localhost:3000/api/users/profile", {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+        const userData = await userResponse.json();
+        if (!userData.success) {
+          throw new Error("Failed to fetch user profile");
+        }
+        const ownerEmail = userData.user.email;
+
+        // Respond to the emergency access request
+        const response = await fetch("http://localhost:3000/api/users/emergency-access/respond", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ ownerEmail, requesterEmail, decision }),
+        });
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (data.success) {
+          // Update the emergency contact status
+          const statusUpdateResponse = await fetch("http://localhost:3000/api/users/emergency-contacts/update-status", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              contactEmail: requesterEmail,
+              status: decision === "APPROVED" ? "accepted" : "rejected",
+            }),
+          });
+
+          if (!statusUpdateResponse.ok) {
+            throw new Error(`HTTP error updating contact status! status: ${statusUpdateResponse.status}`);
+          }
+
+          const statusUpdateData = await statusUpdateResponse.json();
+          if (statusUpdateData.success) {
+            document.getElementById("formFeedback").textContent = data.message;
+            document.getElementById("formFeedback").className = "form-feedback success";
+            fetchPendingRequests(); // Refresh the pending requests table
+            fetchContacts(); // Refresh the emergency contacts table to show updated status
+          } else {
+            throw new Error(statusUpdateData.message || "Failed to update emergency contact status");
+          }
+        } else {
+          throw new Error(data.message || `Failed to ${decision.toLowerCase()} emergency access request`);
+        }
+      } catch (error) {
+        console.error(`Error responding to emergency access request:`, error.message);
+        document.getElementById("formFeedback").textContent = `Error responding to request: ${error.message}`;
+        document.getElementById("formFeedback").className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    }
+
+    // Login with Emergency Access
+    document.getElementById("emergencyLoginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const requesterEmail = document.getElementById("requesterEmail").value.trim();
+      const ownerEmail = document.getElementById("emergencyOwnerEmail").value.trim();
+      const otp = document.getElementById("emergencyOtp").value.trim();
+      const feedback = document.getElementById("formFeedback");
+
+      // Client-side validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!requesterEmail || !emailRegex.test(requesterEmail)) {
+        feedback.textContent = "Please enter a valid email address for yourself.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+      if (!ownerEmail || !emailRegex.test(ownerEmail)) {
+        feedback.textContent = "Please enter a valid owner's email address.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+      if (!otp) {
+        feedback.textContent = "Please enter the OTP.";
+        feedback.className = "form-feedback error";
+        return;
+      }
+
+      showSpinner();
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          throw new Error("No token found. Please log in.");
+        }
+
+        const response = await fetch("http://localhost:3000/api/users/emergency-access/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ email: requesterEmail, ownerEmail, otp }),
+        });
+
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || `HTTP error! status: ${response.status}`);
+        }
+
+        if (data.success) {
+          // Store the new token for the owner's vault
+          localStorage.setItem("token", data.token);
+          feedback.textContent = "Emergency access granted! You can now access the owner's vault.";
+          feedback.className = "form-feedback success";
+          document.getElementById("emergencyLoginForm").reset();
+          // Redirect to a vault page to view the owner's data
+          setTimeout(() => {
+            window.location.href = "/html/passwords.html"; // Adjust to your vault page
+          }, 2000);
+        } else {
+          throw new Error(data.message || "Failed to login with emergency access");
+        }
+      } catch (error) {
+        console.error("Error logging in with emergency access:", error.message);
+        feedback.textContent = "Error logging in with emergency access: " + error.message;
+        feedback.className = "form-feedback error";
+      } finally {
+        hideSpinner();
+      }
+    });
+  
+    // Event Listeners
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+      } else {
+        fetchUserData();
+        fetchContacts();
+        fetchPendingRequests();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!-- public/html/dashboard-layout.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Layout</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="dark-mode">
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="/images/default-profile.png" alt="Logo" class="sidebar-logo" onerror="this.src='/images/fallback-profile.png'">
+        <span><i class="fas fa-vault"></i> SecureVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/html/home.html" class="nav-item active"><i class="fas fa-home"></i> Home</a>
+        <a href="/html/passwords.html" class="nav-item"><i class="fas fa-lock"></i> Passwords</a>
+        <a href="/html/profile.html" class="nav-item"><i class="fas fa-user"></i> Profile</a>
+        <a href="/html/settings.html" class="nav-item"><i class="fas fa-cog"></i> Settings</a>
+        <a href="/html/backup-restore.html" class="nav-item"><i class="fas fa-download"></i> Backup & Restore</a>
+        <a href="/html/security-center.html" class="nav-item"><i class="fas fa-shield-alt"></i> Security Center</a>
+        <a href="/html/emergency-access.html" class="nav-item"><i class="fas fa-exclamation-triangle"></i> Emergency-Access</a>
+        <a href="#" class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <div class="header-left">
+          <input type="text" placeholder="Search my vault" class="search-bar">
+        </div>
+        <div class="header-right">
+          <div class="user-profile">
+            <img src="/images/default-profile.png" alt="User" class="user-avatar" id="headerAvatar" onerror="this.src='/images/fallback-profile.png'">
+            <span id="headerEmail">Loading...</span>
+            <i class="fas fa-caret-down"></i>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-content">
+        <div class="section" id="home">
+          <h2>Welcome to SecureVault</h2>
+          <p>Manage your passwords securely. Use the sidebar to navigate through your Passwords, Profile, Settings, and more.</p>
+        </div>
+
+        <div class="section" id="passwords">
+          <h2>Your Passwords</h2>
+          <a href="/html/add-password.html" class="btn add-btn"><i class="fas fa-plus"></i> Add Password</a>
+          <table>
+            <thead>
+              <tr>
+                <th>Site</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Strength</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="passwordTableBody">
+              <!-- Passwords will be populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section" id="profile">
+          <h2>Your Profile</h2>
+          <form id="profileForm">
+            <div class="input-group">
+              <input type="email" id="profileEmail" readonly>
+              <i class="fas fa-envelope input-icon"></i>
+            </div>
+            <div class="input-group">
+              <input type="text" id="profileUsername" readonly>
+              <i class="fas fa-user input-icon"></i>
+            </div>
+            <div class="input-group">
+              <input type="password" placeholder="New Password (optional)">
+              <i class="fas fa-lock input-icon"></i>
+            </div>
+            <button type="submit" class="btn">Update Profile</button>
+          </form>
+        </div>
+
+        <div class="section" id="settings">
+          <h2>Settings</h2>
+          <div class="settings-option">
+            <label>Theme</label>
+            <button class="btn toggle-theme-btn" onclick="toggleDarkMode()">
+              Switch to Light Mode <i class="fas fa-sun"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="section" id="backup-restore">
+          <h2>Backup & Restore</h2>
+          <div class="backup-restore-option">
+            <button class="btn backup-btn" onclick="exportVault()"><i class="fas fa-download"></i> Backup Passwords</button>
+            <button class="btn restore-btn" onclick="document.getElementById('restoreFile').click()"><i class="fas fa-upload"></i> Restore Passwords</button>
+            <input type="file" id="restoreFile" accept=".json" style="display: none;" onchange="restoreVault()">
+          </div>
+        </div>
+
+        <div class="section" id="security-center">
+          <h2>Security Center</h2>
+          <p>Check your password strength and security status.</p>
+          <div class="security-stats" id="securityStats">
+            <!-- Stats will be populated dynamically -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button class="dark-mode-toggle floating" onclick="toggleDarkMode()">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+      } else {
+        fetchUserData();
+        fetchPasswords();
+        fetchSecurityStats();
+      }
+    });
+
+    async function fetchUserData() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/profile", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById("headerEmail").textContent = data.user.email;
+          document.getElementById("headerAvatar").src = data.user.profilePicture || "/images/default-profile.png";
+          document.getElementById("profileEmail").value = data.user.email;
+          document.getElementById("profileUsername").value = data.user.username || "N/A";
+        } else {
+          console.error("Failed to fetch user data:", data.message);
+          if (data.message && (data.message.includes("token") || data.message.includes("expired"))) {
+            logout();
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    async function fetchPasswords() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/passwords", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          const tbody = document.getElementById("passwordTableBody");
+          tbody.innerHTML = "";
+          data.passwords.forEach(password => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><i class="fas fa-globe"></i> ${password.siteUrl}</td>
+              <td>${password.username}</td>
+              <td>••••••••</td>
+              <td><span class="strength ${password.strength.toLowerCase()}">${password.strength}</span></td>
+              <td>
+                <button class="action-btn view-btn" onclick="viewPassword('${password.id}')"><i class="fas fa-eye"></i></button>
+                <button class="action-btn copy-btn" onclick="copyPassword('${password.password}')"><i class="fas fa-copy"></i></button>
+                <button class="action-btn edit-btn" onclick="editPassword('${password.id}')"><i class="fas fa-edit"></i></button>
+                <button class="action-btn delete-btn" onclick="deletePassword('${password.id}')"><i class="fas fa-trash"></i></button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching passwords:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    async function fetchSecurityStats() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/security/data", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          const statsDiv = document.getElementById("securityStats");
+          statsDiv.innerHTML = `
+            <p>Total Passwords: ${data.stats.total}</p>
+            <p>Weak Passwords: ${data.stats.weak}</p>
+            <p>Medium Passwords: ${data.stats.medium}</p>
+            <p>Secure Passwords: ${data.stats.secure}</p>
+          `;
+        }
+      } catch (error) {
+        console.error("Error fetching security stats:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    function viewPassword(id) {
+      alert("View password functionality to be implemented.");
+    }
+
+    function copyPassword(password) {
+      navigator.clipboard.writeText(password).then(() => {
+        alert("Password copied to clipboard!");
+      });
+    }
+
+    function editPassword(id) {
+      window.location.href = `/html/edit-password.html?id=${id}`;
+    }
+
+    async function deletePassword(id) {
+      if (confirm("Are you sure you want to delete this password?")) {
+        try {
+          const response = await fetch(`http://localhost:3000/api/users/passwords/${id}`, {
+            method: "DELETE",
+            headers: {
+              "Authorization": `Bearer ${localStorage.getItem("token")}`,
+            },
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const data = await response.json();
+          if (data.success) {
+            fetchPasswords();
+          }
+        } catch (error) {
+          console.error("Error deleting password:", error.message);
+          if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+            logout();
+          }
+        }
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      body.classList.toggle("dark-mode");
+      body.classList.toggle("light-mode");
+      const toggleIcon = document.querySelector(".dark-mode-toggle i");
+      const toggleThemeBtn = document.querySelector(".toggle-theme-btn");
+      if (body.classList.contains("dark-mode")) {
+        toggleIcon.classList.remove("fa-sun");
+        toggleIcon.classList.add("fa-moon");
+        toggleThemeBtn.innerHTML = 'Switch to Light Mode <i class="fas fa-sun"></i>';
+      } else {
+        toggleIcon.classList.remove("fa-moon");
+        toggleIcon.classList.add("fa-sun");
+        toggleThemeBtn.innerHTML = 'Switch to Dark Mode <i class="fas fa-moon"></i>';
+      }
+      localStorage.setItem("darkMode", body.classList.contains("dark-mode").toString());
+    }
+
+    if (localStorage.getItem("darkMode") === "false") {
+      toggleDarkMode();
+    }
+
+    async function exportVault() {
+      try {
+        const response = await fetch("http://localhost:3000/api/users/backup/export", {
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          const blob = new Blob([JSON.stringify(data.backup)], { type: "application/json" });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "securevault-backup.json";
+          a.click();
+          window.URL.revokeObjectURL(url);
+        }
+      } catch (error) {
+        console.error("Error exporting vault:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+
+    async function restoreVault() {
+      const fileInput = document.getElementById("restoreFile");
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Please select a backup file.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("backup", file);
+
+      try {
+        const response = await fetch("http://localhost:3000/api/users/backup/restore", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: formData,
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.success) {
+          fetchPasswords();
+          fileInput.value = "";
+        }
+      } catch (error) {
+        console.error("Error restoring vault:", error.message);
+        if (error.message.includes("HTTP error! status: 401") || error.message.includes("HTTP error! status: 403")) {
+          logout();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
